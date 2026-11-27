@@ -1,0 +1,99 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Categorías | API de Recetas{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+    <style>
+        .minty-list-card .card-header,
+        .minty-list-table thead th {
+            background-color: #78c2ad;
+            border-color: #78c2ad;
+            color: #fff;
+        }
+
+        .minty-list-table thead th {
+            white-space: nowrap;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'categoria_create' %}" class="btn btn-primary">Agregar categoría</a>
+        <span class="badge bg-primary fs-6">{{ categorias|length }} categorías</span>
+    </div>
+    <section class="w-100 card border-primary shadow-sm minty-list-card">
+        <div class="card-header">
+            <h1 class="h3 mb-0">Lista de categorías</h1>
+        </div>
+        <div class="card-body">
+            {% if categorias %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle mb-0 minty-list-table" id="example">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for categoria in categorias %}
+                                <tr>
+                                    <th scope="row">{{ forloop.counter }}</th>
+                                    <td>
+                                        <a href="{% url 'categoria_detail' categoria.pk %}" class="text-decoration-none">
+                                            {{ categoria.nombre }}
+                                        </a>
+                                    </td>
+                                    <td>{{ categoria.descripcion|default:"Sin descripción" }}</td>
+                                    <td>
+                                        <a href="{% url 'categoria_edit' categoria.pk %}" class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
+                                        <a href="{% url 'categoria_detail' categoria.pk %}" class="btn btn-sm btn-outline-secondary">
+                                            Ver detalle
+                                        </a>
+                                        <a href="{% url 'categoria_delete' categoria.pk %}" class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">Todavía no hay categorías registradas.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {% if categorias %}
+        <script src="{% static 'js/datatables.js' %}"></script>
+        <script>
+            new DataTable('#example', {
+                language: {
+                    emptyTable: 'No hay categorías registradas.',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ categorías',
+                    infoEmpty: 'No hay categorías para mostrar',
+                    infoFiltered: '(filtrado de _MAX_ categorías en total)',
+                    lengthMenu: 'Mostrar _MENU_ categorías por página',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron categorías',
+                    paginate: {
+                        first: 'Primera',
+                        last: 'Última',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

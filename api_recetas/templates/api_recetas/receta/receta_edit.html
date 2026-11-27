@@ -1,0 +1,50 @@
+{% extends 'api_recetas/base.html' %}
+
+{% block title %}Editar {{ receta.nombre }} | API de Recetas{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <section class="card border-primary shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">Editar receta</h1>
+                    <p class="mb-0 mt-1">{{ receta.nombre }}</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                            <a href="{% url 'receta_detail' receta.pk %}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                            <a href="{% url 'lista_recetas' %}" class="btn btn-link">Volver a recetas</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

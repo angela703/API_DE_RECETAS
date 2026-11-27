@@ -1,0 +1,81 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Historial de recetas | API de Recetas{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'historial_receta_create' %}" class="btn btn-primary">Agregar registro</a>
+        <span class="badge bg-primary fs-6">{{ historiales|length }} registros</span>
+    </div>
+    <section class="w-100 card border-primary shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h1 class="h3 mb-0">Historial de recetas</h1>
+        </div>
+        <div class="card-body">
+            {% if historiales %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle mb-0" id="example">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Receta</th>
+                                <th scope="col">Acción</th>
+                                <th scope="col">Usuario</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for historial in historiales %}
+                                <tr>
+                                    <th scope="row">{{ forloop.counter }}</th>
+                                    <td>{{ historial.fecha|date:"d/m/Y H:i" }}</td>
+                                    <td><a href="{% url 'receta_detail' historial.receta_id %}">{{ historial.receta.nombre }}</a></td>
+                                    <td>{{ historial.accion }}</td>
+                                    <td>{{ historial.usuario|default:"Sin usuario" }}</td>
+                                    <td class="d-flex flex-wrap gap-1">
+                                        <a href="{% url 'historial_receta_detail' historial.pk %}" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                                        <a href="{% url 'historial_receta_edit' historial.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                        <a href="{% url 'historial_receta_delete' historial.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">Todavía no hay registros en el historial.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {% if historiales %}
+        <script src="{% static 'js/datatables.js' %}"></script>
+        <script>
+            new DataTable('#example', {
+                language: {
+                    emptyTable: 'No hay registros en el historial.',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+                    infoEmpty: 'No hay registros para mostrar',
+                    infoFiltered: '(filtrado de _MAX_ registros en total)',
+                    lengthMenu: 'Mostrar _MENU_ registros por página',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron registros',
+                    paginate: {
+                        first: 'Primera',
+                        last: 'Última',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

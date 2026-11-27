@@ -111,9 +111,27 @@ python manage.py runserver
 
 La página de inicio está en `http://127.0.0.1:8000/`. El administrador de Django está en `http://127.0.0.1:8000/admin/`.
 
+## Interfaz web
+
+Las operaciones web de las cinco entidades requieren iniciar sesión. Si una persona anónima intenta abrirlas, Django la redirige a `/login/` y, al iniciar sesión, vuelve a la página solicitada. La bienvenida (`/`) permanece pública. `/register/` permite crear una cuenta y `/logout/` cierra la sesión mediante un formulario POST protegido con CSRF. La barra de navegación enlaza a las listas de todas las entidades.
+
+| Entidad | Listar y crear | Detalle, editar y eliminar |
+|---|---|---|
+| Recetas | `/recetas/`, `/recetas/nueva/` | `/recetas/<id>/`, `/recetas/<id>/editar/`, `/recetas/<id>/eliminar/` |
+| Categorías | `/categorias/`, `/categorias/nueva/` | `/categorias/<id>/`, `/categorias/<id>/editar/`, `/categorias/<id>/eliminar/` |
+| Ingredientes | `/ingredientes/`, `/ingredientes/nuevo/` | `/ingredientes/<id>/`, `/ingredientes/<id>/editar/`, `/ingredientes/<id>/eliminar/` |
+| Ingredientes de recetas | `/recetas-ingredientes/`, `/recetas-ingredientes/nueva/` | `/recetas-ingredientes/<id>/`, `/recetas-ingredientes/<id>/editar/`, `/recetas-ingredientes/<id>/eliminar/` |
+| Historial de recetas | `/historial-recetas/`, `/historial-recetas/nuevo/` | `/historial-recetas/<id>/`, `/historial-recetas/<id>/editar/`, `/historial-recetas/<id>/eliminar/` |
+
+Las pantallas de eliminación solicitan confirmación y solo borran el registro tras enviar el formulario. La base de datos impide eliminar una categoría que todavía tiene recetas asociadas; la interfaz informa el motivo y conserva el registro. Al eliminar una receta también se eliminan sus ingredientes asociados y su historial; al eliminar un ingrediente se eliminan sus asociaciones con recetas.
+
+Al crear ingredientes de una receta se selecciona la receta una sola vez y se pueden añadir varias filas de ingredientes, cada una con su propia cantidad y unidad. El formulario permite agregar o quitar filas y evita repetir ingredientes que ya estén asociados a esa receta.
+
 ## Endpoints
 
 Todos los endpoints de la API están bajo `/api_recetas/`. El router de Django REST Framework ofrece respuestas JSON y una interfaz navegable desde el navegador.
+
+La autenticación agregada a las vistas HTML no cambia los permisos ni las respuestas JSON de los endpoints de la API.
 
 | Recurso | Colección |
 |---|---|

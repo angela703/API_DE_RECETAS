@@ -1,0 +1,95 @@
+.navbar-inverse {
+    background: #78c2ad;
+    border: 0;
+    min-height: 56px;
+}
+
+.navbar-inverse .navbar-brand,
+.navbar-inverse .navbar-nav > li > a,
+.navbar-inverse .navbar-nav a {
+    color: #fff;
+}
+
+.navbar-inverse .navbar-brand {
+    font-weight: 700;
+}
+
+.wrapper {
+    min-height: 100vh;
+    background: #f8f9fa;
+}
+
+.wrapper > .container {
+    max-width: 1140px;
+    padding-top: 24px;
+}
+
+.breadcrumb,
+.request-info,
+.response-info,
+.content-main {
+    border-radius: 0.375rem;
+}
+
+.breadcrumb {
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+
+.content-main {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    padding: 24px;
+}
+
+.page-header {
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+}
+
+.request-info,
+.response-info {
+    margin-top: 16px;
+}
+
+.request-info pre,
+.response-info pre,
+.prettyprint {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    background: #fff;
+    padding: 16px;
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.btn-primary {
+    color: #fff;
+}
+
+.button-form {
+    display: inline-block;
+}
+
+.nav-tabs {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.tab-content,
+.well {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.well {
+    padding: 16px;
+}
+
+.dropdown-menu {
+    border: 1px solid #dee2e6;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}

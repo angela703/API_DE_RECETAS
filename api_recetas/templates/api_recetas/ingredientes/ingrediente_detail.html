@@ -1,0 +1,30 @@
+{% extends 'api_recetas/base.html' %}
+
+{% block title %}{{ ingrediente.nombre }} | API de Recetas{% endblock %}
+
+{% block content %}
+    <section class="card border-primary shadow-sm">
+        <div class="card-header bg-primary text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h3 mb-0">{{ ingrediente.nombre }}</h1>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'ingrediente_edit' ingrediente.pk %}" class="btn btn-light btn-sm">Editar</a>
+                <a href="{% url 'ingrediente_delete' ingrediente.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                <a href="{% url 'ingrediente_list' %}" class="btn btn-outline-light btn-sm">Volver a ingredientes</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <h2 class="h5">Recetas que usan este ingrediente</h2>
+            {% if ingrediente.recetas.all %}
+                <div class="list-group">
+                    {% for receta in ingrediente.recetas.all %}
+                        <a href="{% url 'receta_detail' receta.pk %}" class="list-group-item list-group-item-action">
+                            {{ receta.nombre }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">Este ingrediente todavía no está asociado a una receta.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

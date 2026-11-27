@@ -1,0 +1,127 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Lista de recetas | API de Recetas{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+    <style>
+        .recipe-list-actions {
+            margin-bottom: 1rem;
+        }
+
+        .recipe-list-card .card-header {
+            background-color: #78c2ad;
+            border-color: #78c2ad;
+        }
+
+        .recipe-list-table thead th {
+            background-color: #78c2ad;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .recipe-list-table .ingredient-badge {
+            display: inline-block;
+            margin: 0.1rem;
+            white-space: nowrap;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="recipe-list-page">
+        <div class="recipe-list-actions d-flex justify-content-between align-items-center">
+            <a href="{% url 'receta_create' %}" class="btn btn-primary">Agregar receta</a>
+            <span class="badge bg-primary fs-6">{{ total_recetas }} recetas</span>
+        </div>
+        <section class="w-100 card border-primary shadow-sm recipe-list-card">
+            <div class="card-header text-white">
+                <h1 class="h3 mb-0">Lista de recetas</h1>
+            </div>
+            <div class="card-body">
+                {% if recetas %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped table-bordered align-middle mb-0 recipe-list-table" id="example">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Receta</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col">Ingredientes</th>
+                                    <th scope="col">Preparación</th>
+                                    <th scope="col">Porciones</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for receta in recetas %}
+                                    <tr>
+                                        <td>{{ receta.pk }}</td>
+                                        <td class="fw-semibold">
+                                            <a href="{% url 'receta_detail' receta.pk %}" class="text-decoration-none">
+                                                {{ receta.nombre }}
+                                            </a>
+                                        </td>
+                                        <td>{{ receta.categoria.nombre|default:"—" }}</td>
+                                        <td>
+                                            {% for relacion in receta.recetaingrediente_set.all %}
+                                                <span class="badge bg-light text-dark border ingredient-badge">
+                                                    {{ relacion.cantidad }} {{ relacion.unidad }} — {{ relacion.ingrediente.nombre }}
+                                                </span>
+                                            {% empty %}
+                                                <span class="text-body-secondary">Sin ingredientes</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ receta.tiempo_preparacion }} min</td>
+                                        <td>{{ receta.porciones }}</td>
+                                        <td>{{ receta.get_estado_display }}</td>
+                                        <td>
+                                            <a href="{% url 'receta_edit' receta.pk %}" class="btn btn-sm btn-outline-secondary">
+                                                Editar
+                                            </a>
+                                            <a href="{% url 'receta_detail' receta.pk %}" class="btn btn-sm btn-outline-primary">
+                                                Ver detalle
+                                            </a>
+                                            <a href="{% url 'receta_delete' receta.pk %}" class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-body-secondary mb-0">No hay recetas registradas.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if recetas %}
+        <script src="{% static 'js/datatables.js' %}"></script>
+        <script>
+            new DataTable('#example', {
+                language: {
+                    emptyTable: 'No hay recetas registradas.',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ recetas',
+                    infoEmpty: 'No hay recetas para mostrar',
+                    infoFiltered: '(filtrado de _MAX_ recetas en total)',
+                    lengthMenu: 'Mostrar _MENU_ recetas por página',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron recetas',
+                    paginate: {
+                        first: 'Primera',
+                        last: 'Última',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

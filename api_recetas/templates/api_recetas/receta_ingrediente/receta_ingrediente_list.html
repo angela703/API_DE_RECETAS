@@ -1,0 +1,79 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Ingredientes de recetas | API de Recetas{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'receta_ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente a receta</a>
+        <span class="badge bg-primary fs-6">{{ relaciones|length }} relaciones</span>
+    </div>
+    <section class="w-100 card border-primary shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h1 class="h3 mb-0">Ingredientes de recetas</h1>
+        </div>
+        <div class="card-body">
+            {% if relaciones %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle mb-0" id="example">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Receta</th>
+                                <th scope="col">Ingrediente</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for relacion in relaciones %}
+                                <tr>
+                                    <th scope="row">{{ forloop.counter }}</th>
+                                    <td><a href="{% url 'receta_detail' relacion.receta_id %}">{{ relacion.receta.nombre }}</a></td>
+                                    <td><a href="{% url 'ingrediente_detail' relacion.ingrediente_id %}">{{ relacion.ingrediente.nombre }}</a></td>
+                                    <td>{{ relacion.cantidad }} {{ relacion.unidad }}</td>
+                                    <td class="d-flex flex-wrap gap-1">
+                                        <a href="{% url 'receta_ingrediente_detail' relacion.pk %}" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                                        <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                        <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">Todavía no hay ingredientes asociados a recetas.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {% if relaciones %}
+        <script src="{% static 'js/datatables.js' %}"></script>
+        <script>
+            new DataTable('#example', {
+                language: {
+                    emptyTable: 'No hay relaciones registradas.',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ relaciones',
+                    infoEmpty: 'No hay relaciones para mostrar',
+                    infoFiltered: '(filtrado de _MAX_ relaciones en total)',
+                    lengthMenu: 'Mostrar _MENU_ relaciones por página',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron relaciones',
+                    paginate: {
+                        first: 'Primera',
+                        last: 'Última',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

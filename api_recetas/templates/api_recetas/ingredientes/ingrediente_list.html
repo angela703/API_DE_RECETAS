@@ -1,0 +1,97 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Ingredientes | API de Recetas{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+    <style>
+        .minty-list-card .card-header,
+        .minty-list-table thead th {
+            background-color: #78c2ad;
+            border-color: #78c2ad;
+            color: #fff;
+        }
+
+        .minty-list-table thead th {
+            white-space: nowrap;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente</a>
+        <span class="badge bg-primary fs-6">{{ ingredientes|length }} ingredientes</span>
+    </div>
+    <section class="w-100 card border-primary shadow-sm minty-list-card">
+        <div class="card-header">
+            <h1 class="h3 mb-0">Lista de ingredientes</h1>
+        </div>
+        <div class="card-body">
+            {% if ingredientes %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle mb-0 minty-list-table" id="example">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Nombre del ingrediente</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ingrediente in ingredientes %}
+                                <tr>
+                                    <th scope="row">{{ forloop.counter }}</th>
+                                    <td class="fw-semibold">
+                                        <a href="{% url 'ingrediente_detail' ingrediente.pk %}" class="text-decoration-none">
+                                            {{ ingrediente.nombre }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'ingrediente_edit' ingrediente.pk %}" class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
+                                        <a href="{% url 'ingrediente_detail' ingrediente.pk %}" class="btn btn-sm btn-outline-secondary">
+                                            Ver detalle
+                                        </a>
+                                        <a href="{% url 'ingrediente_delete' ingrediente.pk %}" class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">No hay ingredientes registrados en el sistema.</p>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {% if ingredientes %}
+        <script src="{% static 'js/datatables.js' %}"></script>
+        <script>
+            new DataTable('#example', {
+                language: {
+                    emptyTable: 'No hay ingredientes registrados.',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ ingredientes',
+                    infoEmpty: 'No hay ingredientes para mostrar',
+                    infoFiltered: '(filtrado de _MAX_ ingredientes en total)',
+                    lengthMenu: 'Mostrar _MENU_ ingredientes por página',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron ingredientes',
+                    paginate: {
+                        first: 'Primera',
+                        last: 'Última',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

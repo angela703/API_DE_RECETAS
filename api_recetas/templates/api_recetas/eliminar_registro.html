@@ -1,0 +1,25 @@
+{% extends 'api_recetas/base.html' %}
+
+{% block title %}Confirmar eliminación | API de Recetas{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <section class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h3 mb-0">Confirmar eliminación</h1>
+                </div>
+                <div class="card-body">
+                    <p>¿Seguro que deseas eliminar <strong>{{ object }}</strong>?</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                            <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

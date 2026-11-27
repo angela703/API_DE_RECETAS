@@ -1,60 +1,55 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}API{% endblock %}</title>
 
-    <title>{% block title %} API de recetas |{% endblock %}</title>
-
-    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
-    <link rel="stylesheet" href="{% static 'css/darkly.css' %}">
-    <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-
-    <script src="{% static 'js/bootstrap.bundle.js' %}"></script>
-    <script src="{% static 'js/jquery_v4.0.0.js' %}"></script>
-    <script src="{% static 'js/datatables.js' %}"></script>
-
-    <link rel="shortcut icon" href="{% static 'images/receta.png' %}" type="image/x-icon">
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet">
+    {% block extra_styles %}{% endblock %}
 </head>
-<body>
-    <div class="site-shell">
-        <header>
-            <nav class="site-nav">
-                <a href="{% url 'home' %}" class="brand">
-                    API de Recetas
-                </a>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3">
+        <div class="container-fluid flex-wrap gap-2">
+            <a class="navbar-brand" href="{% url 'home' %}">API de Recetas</a>
+            <div class="navbar-nav flex-row flex-wrap gap-2">
+                <a class="nav-link" href="{% url 'lista_recetas' %}">Recetas</a>
+                <a class="nav-link" href="{% url 'categoria_list' %}">Categorías</a>
+                <a class="nav-link" href="{% url 'ingrediente_list' %}">Ingredientes</a>
+                <a class="nav-link" href="{% url 'receta_ingrediente_list' %}">Ingredientes de recetas</a>
+                <a class="nav-link" href="{% url 'historial_receta_list' %}">Historial</a>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
+                <form action="{% url 'search' %}" method="get" class="d-flex" role="search">
+                    <input class="form-control me-2" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar recetas" aria-label="Buscar recetas">
+                    <button class="btn btn-outline-success" type="submit">Buscar</button>
+                </form>
+                {% if user.is_authenticated %}
+                    <span class="text-body-secondary small">{{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-outline-primary" href="{% url 'login' %}">Iniciar sesión</a>
+                    <a class="btn btn-primary" href="{% url 'register' %}">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
 
-                <div class="nav-links">
-                    <a href="{% url 'home' %}" class="nav-link">
-                        Inicio
-                    </a>
-
-                    <a href="{% url 'categoria_list' %}" class="nav-link">
-                        Categorías
-                    </a>
-
-                    <a href="/api_recetas/" class="nav-link">
-                        API
-                    </a>
-
-                    <a href="/admin/" class="nav-link">
-                        Administración
-                    </a>
+    <div class="container py-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}" role="alert">
+                    {{ message }}
                 </div>
-            </nav>
-        </header>
-
-        <main>
-            {% block content %}
-            {% endblock %}
-        </main>
-
-        <footer>
-            <p>API de Recetas</p>
-        </footer>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

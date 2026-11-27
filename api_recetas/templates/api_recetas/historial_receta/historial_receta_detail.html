@@ -1,0 +1,30 @@
+{% extends 'api_recetas/base.html' %}
+
+{% block title %}Detalle del historial | API de Recetas{% endblock %}
+
+{% block content %}
+    <section class="card border-primary shadow-sm">
+        <div class="card-header bg-primary text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h3 mb-0">Detalle del historial</h1>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'historial_receta_edit' historial.pk %}" class="btn btn-light btn-sm">Editar</a>
+                <a href="{% url 'historial_receta_delete' historial.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                <a href="{% url 'historial_receta_list' %}" class="btn btn-outline-light btn-sm">Volver al historial</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Receta</dt>
+                <dd class="col-sm-9"><a href="{% url 'receta_detail' historial.receta_id %}">{{ historial.receta.nombre }}</a></dd>
+                <dt class="col-sm-3">Usuario</dt>
+                <dd class="col-sm-9">{{ historial.usuario|default:"Sin usuario" }}</dd>
+                <dt class="col-sm-3">Acción</dt>
+                <dd class="col-sm-9">{{ historial.accion }}</dd>
+                <dt class="col-sm-3">Descripción</dt>
+                <dd class="col-sm-9">{{ historial.descripcion|linebreaks }}</dd>
+                <dt class="col-sm-3">Fecha</dt>
+                <dd class="col-sm-9">{{ historial.fecha|date:"d/m/Y H:i" }}</dd>
+            </dl>
+        </div>
+    </section>
+{% endblock %}
