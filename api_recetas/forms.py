@@ -184,3 +184,13 @@ class HistorialRecetaForm(forms.ModelForm):
             'accion': forms.TextInput(attrs={'class': 'form-control'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
         }
+class generalForm(forms.Form):
+    nombre = forms.CharField(
+        label='angela',
+        max_length=100,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+    )

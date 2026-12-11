@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
 from django.test import Client
 from django.urls import reverse
 from rest_framework import status
@@ -19,6 +20,7 @@ class APIRecetasCRUDTests(APITestCase):
             username='usuario_prueba',
             password='clave-solo-para-pruebas',
         )
+        self.usuario.groups.add(Group.objects.get(name='Administrador'))
         self.categoria = Categoria.objects.create(
             nombre='Categoria de prueba',
             descripcion='Descripcion inicial',
@@ -186,6 +188,7 @@ class APIRecetasCRUDTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Inicia sesion para continuar')
         self.assertContains(response, '/static/images/imagen.png')
+        self.assertContains(response, reverse('password_reset'))
 
         response = anonymous_client.post(reverse('login'), {
             'username': 'usuario_prueba',
@@ -198,6 +201,18 @@ class APIRecetasCRUDTests(APITestCase):
         protected_response = anonymous_client.get(reverse('lista_recetas'))
         self.assertEqual(protected_response.status_code, 302)
         self.assertTrue(protected_response['Location'].startswith('/login/?next='))
+
+    def test_registro_asigna_grupo_lector(self):
+        anonymous_client = Client()
+        response = anonymous_client.post(reverse('register'), {
+            'username': 'usuario_registrado',
+            'password1': 'ClaveSegura123',
+            'password2': 'ClaveSegura123',
+        })
+
+        self.assertRedirects(response, reverse('home'))
+        usuario = get_user_model().objects.get(username='usuario_registrado')
+        self.assertTrue(usuario.groups.filter(name='Lector').exists())
 
     def test_api_navegable_usa_tabla_minty(self):
         RecetaIngrediente.objects.create(
@@ -571,3 +586,80 @@ class APIRecetasCRUDTests(APITestCase):
         response = self.client.post(delete_url)
         self.assertRedirects(response, reverse('historial_receta_list'))
         self.assertFalse(HistorialReceta.objects.filter(pk=historial.pk).exists())
+
+    def test_grupos_y_permisos_configurados(self):
+        esperados = {
+            'Administrador': 20,
+            'Editor': 15,
+            'Lector': 5,
+        }
+
+        for nombre, cantidad in esperados.items():
+            with self.subTest(grupo=nombre):
+                grupo = Group.objects.get(name=nombre)
+                self.assertEqual(grupo.permissions.count(), cantidad)
+
+        self.assertTrue(
+            Permission.objects.filter(
+                content_type__app_label='api_recetas',
+                codename='delete_receta',
+            ).exists()
+        )
+
+    def test_lector_puede_ver_pero_no_crear_ni_eliminar(self):
+        lector = get_user_model().objects.create_user(
+            username='lector_prueba',
+            password='clave-solo-para-pruebas',
+        )
+        lector.groups.add(Group.objects.get(name='Lector'))
+        client = Client()
+        client.force_login(lector)
+
+        self.assertEqual(client.get(reverse('lista_recetas')).status_code, 200)
+        self.assertEqual(client.get(reverse('categoria_list')).status_code, 200)
+        self.assertEqual(client.get(reverse('categoria_create')).status_code, 403)
+        self.assertEqual(
+            client.get(reverse('receta_delete', args=[self.receta.pk])).status_code,
+            403,
+        )
+
+    def test_editor_puede_crear_pero_no_eliminar(self):
+        editor = get_user_model().objects.create_user(
+            username='editor_prueba',
+            password='clave-solo-para-pruebas',
+        )
+        editor.groups.add(Group.objects.get(name='Editor'))
+        client = Client()
+        client.force_login(editor)
+
+        self.assertEqual(client.get(reverse('categoria_create')).status_code, 200)
+        self.assertEqual(
+            client.get(reverse('categoria_delete', args=[self.categoria.pk])).status_code,
+            403,
+        )
+
+    def test_api_escritura_requiere_autenticacion(self):
+        anonymous_client = Client()
+        response = anonymous_client.post(
+            '/api_recetas/categorias/',
+            {'nombre': 'Categoria anonima', 'descripcion': 'No permitida'},
+            content_type='application/json',
+        )
+        self.assertIn(response.status_code, (401, 403))
+        self.assertFalse(Categoria.objects.filter(nombre='Categoria anonima').exists())
+
+    def test_swagger_y_redoc_disponibles(self):
+        response = self.client.get(reverse('swagger'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'swagger-ui')
+
+        response = self.client.get(reverse('redoc'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'redoc')
+
+        response = self.client.get(
+            reverse('schema-json', kwargs={'format': '.json'}),
+            {'format': 'openapi'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('application/json', response['Content-Type'])

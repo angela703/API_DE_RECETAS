@@ -1,0 +1,84 @@
+{% extends 'api_recetas/base.html' %}
+{% load static %}
+
+{% block title %}Iniciar sesion | API de Recetas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 6rem);">
+    <div class="col-md-6 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <img src="{% static 'images/imagen.png' %}" alt="API de Recetas"
+                         width="72" height="72" class="mb-3 rounded-circle">
+                    <h1 class="h3 fw-bold text-dark">Bienvenido</h1>
+                    <p class="text-muted mb-0">Inicia sesion para continuar</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}" novalidate>
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                            Usuario
+                        </label>
+                        <input type="text"
+                               name="{{ form.username.html_name }}"
+                               id="{{ form.username.id_for_label }}"
+                               value="{{ form.username.value|default:'' }}"
+                               class="form-control form-control-lg{% if form.username.errors %} is-invalid{% endif %}"
+                               autocomplete="username"
+                               autofocus
+                               required>
+                        {% for error in form.username.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+                            Contrasena
+                        </label>
+                        <input type="password"
+                               name="{{ form.password.html_name }}"
+                               id="{{ form.password.id_for_label }}"
+                               class="form-control form-control-lg{% if form.password.errors %} is-invalid{% endif %}"
+                               autocomplete="current-password"
+                               required>
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-end mb-4">
+                        <a href="{% url 'password_reset' %}" class="text-decoration-none">
+                            Olvide mi contrasena
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold">
+                        Iniciar sesion
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="text-decoration-none text-muted">
+                        &larr; Volver al inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

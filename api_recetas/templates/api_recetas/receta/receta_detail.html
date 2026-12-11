@@ -7,8 +7,12 @@
         <div class="card-header bg-primary text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h3 mb-0">{{ receta.nombre }}</h1>
             <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'receta_edit' receta.pk %}" class="btn btn-light btn-sm">Editar</a>
-                <a href="{% url 'receta_delete' receta.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                {% if perms.api_recetas.change_receta %}
+                    <a href="{% url 'receta_edit' receta.pk %}" class="btn btn-light btn-sm">Editar</a>
+                {% endif %}
+                {% if perms.api_recetas.delete_receta %}
+                    <a href="{% url 'receta_delete' receta.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                {% endif %}
                 <a href="{% url 'lista_recetas' %}" class="btn btn-outline-light btn-sm">Volver a recetas</a>
             </div>
         </div>
@@ -34,9 +38,11 @@
 
             <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
                 <h2 class="h5 mb-0">Ingredientes</h2>
-                <a href="{% url 'receta_ingrediente_create' %}?receta={{ receta.pk }}" class="btn btn-sm btn-primary">
-                    Agregar ingrediente
-                </a>
+                {% if perms.api_recetas.add_recetaingrediente %}
+                    <a href="{% url 'receta_ingrediente_create' %}?receta={{ receta.pk }}" class="btn btn-sm btn-primary">
+                        Agregar ingrediente
+                    </a>
+                {% endif %}
             </div>
             {% if receta.recetaingrediente_set.all %}
                 <div class="table-responsive">
@@ -59,8 +65,12 @@
                                     <td>{{ relacion.cantidad }} {{ relacion.unidad }}</td>
                                     <td class="d-flex flex-wrap gap-1">
                                         <a href="{% url 'receta_ingrediente_detail' relacion.pk %}" class="btn btn-sm btn-outline-secondary">Detalle</a>
-                                        <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                        {% if perms.api_recetas.change_recetaingrediente %}
+                                            <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                        {% endif %}
+                                        {% if perms.api_recetas.delete_recetaingrediente %}
+                                            <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -73,9 +83,11 @@
 
             <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
                 <h2 class="h5 mb-0">Historial</h2>
-                <a href="{% url 'historial_receta_create' %}" class="btn btn-sm btn-primary">
-                    Agregar registro
-                </a>
+                {% if perms.api_recetas.add_historialreceta %}
+                    <a href="{% url 'historial_receta_create' %}" class="btn btn-sm btn-primary">
+                        Agregar registro
+                    </a>
+                {% endif %}
             </div>
             {% if receta.historial.all %}
                 <ul class="list-group">
@@ -85,8 +97,12 @@
                                 {{ historial.fecha|date:"d/m/Y H:i" }} — {{ historial.accion }}
                             </a>
                             <span class="d-flex gap-1">
-                                <a href="{% url 'historial_receta_edit' historial.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                <a href="{% url 'historial_receta_delete' historial.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                {% if perms.api_recetas.change_historialreceta %}
+                                    <a href="{% url 'historial_receta_edit' historial.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                {% endif %}
+                                {% if perms.api_recetas.delete_historialreceta %}
+                                    <a href="{% url 'historial_receta_delete' historial.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                {% endif %}
                             </span>
                         </li>
                     {% endfor %}

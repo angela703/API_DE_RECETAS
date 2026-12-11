@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import Group
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import redirect, render
@@ -14,6 +15,7 @@ from django.views.generic import (
     UpdateView,
 )
 from rest_framework import viewsets
+from rest_framework.permissions import DjangoModelPermissionsOrAnonReadOnly
 from .models import (
     Categoria,
     Receta,
@@ -48,6 +50,8 @@ def register(request):
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            grupo_lector, _ = Group.objects.get_or_create(name='Lector')
+            user.groups.add(grupo_lector)
             login(request, user)
             return redirect('home')
     else:
@@ -55,20 +59,33 @@ def register(request):
 
     return render(request, 'api_recetas/registration/register.html', {'form': form})
 
+
+class LoginYPermisoMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    """Exige sesión iniciada y el permiso de modelo configurado en cada vista."""
+
+    raise_exception = False
+    permission_denied_message = (
+        'No tienes permisos suficientes para realizar esta acción.'
+    )
+
+
 # 2. Vistas Tradicionales basadas en Clases (CBV) para las plantillas HTML
-class CategoriaListView(LoginRequiredMixin, ListView):
+class CategoriaListView(LoginYPermisoMixin, ListView):
+    permission_required = 'api_recetas.view_categoria'
     model = Categoria
     template_name = 'api_recetas/categoria/categoria_list.html'
     context_object_name = 'categorias'
 
 
-class CategoriaDetailView(LoginRequiredMixin, DetailView):
+class CategoriaDetailView(LoginYPermisoMixin, DetailView):
+    permission_required = 'api_recetas.view_categoria'
     model = Categoria
     template_name = 'api_recetas/categoria/categoria_detail.html'
     context_object_name = 'categoria'
 
 
-class RecetaListView(LoginRequiredMixin, ListView):
+class RecetaListView(LoginYPermisoMixin, ListView):
+    permission_required = 'api_recetas.view_receta'
     model = Receta
     template_name = 'api_recetas/receta/receta_list.html'
     context_object_name = 'recetas'
@@ -91,25 +108,29 @@ class RecetaListView(LoginRequiredMixin, ListView):
         context['total_recetas'] = self.get_queryset().count()
         return context
 
-class IngredienteListView(LoginRequiredMixin, ListView):
+class IngredienteListView(LoginYPermisoMixin, ListView):
+    permission_required = 'api_recetas.view_ingrediente'
     model = Ingrediente
     template_name = 'api_recetas/ingredientes/ingrediente_list.html'
     context_object_name = 'ingredientes'
 
 
-class IngredienteDetailView(LoginRequiredMixin, DetailView):
+class IngredienteDetailView(LoginYPermisoMixin, DetailView):
+    permission_required = 'api_recetas.view_ingrediente'
     model = Ingrediente
     template_name = 'api_recetas/ingredientes/ingrediente_detail.html'
     context_object_name = 'ingrediente'
 
 
-class RecetaDetailView(LoginRequiredMixin, DetailView):
+class RecetaDetailView(LoginYPermisoMixin, DetailView):
+    permission_required = 'api_recetas.view_receta'
     model = Receta
     template_name = 'api_recetas/receta/receta_detail.html'
     context_object_name = 'receta'
 
 
-class RecetaIngredienteListView(LoginRequiredMixin, ListView):
+class RecetaIngredienteListView(LoginYPermisoMixin, ListView):
+    permission_required = 'api_recetas.view_recetaingrediente'
     model = RecetaIngrediente
     template_name = 'api_recetas/receta_ingrediente/receta_ingrediente_list.html'
     context_object_name = 'relaciones'
@@ -118,13 +139,15 @@ class RecetaIngredienteListView(LoginRequiredMixin, ListView):
         return super().get_queryset().select_related('receta', 'ingrediente')
 
 
-class RecetaIngredienteDetailView(LoginRequiredMixin, DetailView):
+class RecetaIngredienteDetailView(LoginYPermisoMixin, DetailView):
+    permission_required = 'api_recetas.view_recetaingrediente'
     model = RecetaIngrediente
     template_name = 'api_recetas/receta_ingrediente/receta_ingrediente_detail.html'
     context_object_name = 'relacion'
 
 
-class HistorialRecetaListView(LoginRequiredMixin, ListView):
+class HistorialRecetaListView(LoginYPermisoMixin, ListView):
+    permission_required = 'api_recetas.view_historialreceta'
     model = HistorialReceta
     template_name = 'api_recetas/historial_receta/historial_receta_list.html'
     context_object_name = 'historiales'
@@ -133,13 +156,15 @@ class HistorialRecetaListView(LoginRequiredMixin, ListView):
         return super().get_queryset().select_related('receta', 'usuario')
 
 
-class HistorialRecetaDetailView(LoginRequiredMixin, DetailView):
+class HistorialRecetaDetailView(LoginYPermisoMixin, DetailView):
+    permission_required = 'api_recetas.view_historialreceta'
     model = HistorialReceta
     template_name = 'api_recetas/historial_receta/historial_receta_detail.html'
     context_object_name = 'historial'
 
 
-class CategoriaCreateView(LoginRequiredMixin, CreateView):
+class CategoriaCreateView(LoginYPermisoMixin, CreateView):
+    permission_required = 'api_recetas.add_categoria'
     model = Categoria
     form_class = CategoriaForm
     template_name = 'api_recetas/crear_registro.html'
@@ -154,7 +179,8 @@ class CategoriaCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class IngredienteCreateView(LoginRequiredMixin, CreateView):
+class IngredienteCreateView(LoginYPermisoMixin, CreateView):
+    permission_required = 'api_recetas.add_ingrediente'
     model = Ingrediente
     form_class = IngredienteForm
     template_name = 'api_recetas/crear_registro.html'
@@ -169,7 +195,8 @@ class IngredienteCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class RecetaCreateView(LoginRequiredMixin, CreateView):
+class RecetaCreateView(LoginYPermisoMixin, CreateView):
+    permission_required = 'api_recetas.add_receta'
     model = Receta
     form_class = RecetaCreateForm
     template_name = 'api_recetas/crear_registro.html'
@@ -184,7 +211,8 @@ class RecetaCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class RecetaIngredienteCreateView(LoginRequiredMixin, CreateView):
+class RecetaIngredienteCreateView(LoginYPermisoMixin, CreateView):
+    permission_required = 'api_recetas.add_recetaingrediente'
     model = RecetaIngrediente
     form_class = RecetaSeleccionForm
     template_name = 'api_recetas/receta_ingrediente/receta_ingrediente_create.html'
@@ -241,7 +269,8 @@ class RecetaIngredienteCreateView(LoginRequiredMixin, CreateView):
         )
 
 
-class HistorialRecetaCreateView(LoginRequiredMixin, CreateView):
+class HistorialRecetaCreateView(LoginYPermisoMixin, CreateView):
+    permission_required = 'api_recetas.add_historialreceta'
     model = HistorialReceta
     form_class = HistorialRecetaForm
     template_name = 'api_recetas/crear_registro.html'
@@ -256,7 +285,8 @@ class HistorialRecetaCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class CategoriaUpdateView(LoginRequiredMixin, UpdateView):
+class CategoriaUpdateView(LoginYPermisoMixin, UpdateView):
+    permission_required = 'api_recetas.change_categoria'
     model = Categoria
     form_class = CategoriaForm
     template_name = 'api_recetas/categoria/categoria_edit.html'
@@ -264,7 +294,8 @@ class CategoriaUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('categoria_list')
 
 
-class IngredienteUpdateView(LoginRequiredMixin, UpdateView):
+class IngredienteUpdateView(LoginYPermisoMixin, UpdateView):
+    permission_required = 'api_recetas.change_ingrediente'
     model = Ingrediente
     form_class = IngredienteForm
     template_name = 'api_recetas/ingredientes/ingrediente_edit.html'
@@ -272,7 +303,8 @@ class IngredienteUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('ingrediente_list')
 
 
-class RecetaIngredienteUpdateView(LoginRequiredMixin, UpdateView):
+class RecetaIngredienteUpdateView(LoginYPermisoMixin, UpdateView):
+    permission_required = 'api_recetas.change_recetaingrediente'
     model = RecetaIngrediente
     form_class = RecetaIngredienteForm
     template_name = 'api_recetas/receta_ingrediente/receta_ingrediente_edit.html'
@@ -280,7 +312,8 @@ class RecetaIngredienteUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('receta_ingrediente_list')
 
 
-class HistorialRecetaUpdateView(LoginRequiredMixin, UpdateView):
+class HistorialRecetaUpdateView(LoginYPermisoMixin, UpdateView):
+    permission_required = 'api_recetas.change_historialreceta'
     model = HistorialReceta
     form_class = HistorialRecetaForm
     template_name = 'api_recetas/historial_receta/historial_receta_edit.html'
@@ -288,7 +321,8 @@ class HistorialRecetaUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('historial_receta_list')
 
 
-class RecetaUpdateView(LoginRequiredMixin, UpdateView):
+class RecetaUpdateView(LoginYPermisoMixin, UpdateView):
+    permission_required = 'api_recetas.change_receta'
     model = Receta
     form_class = RecetaForm
     template_name = 'api_recetas/receta/receta_edit.html'
@@ -298,7 +332,7 @@ class RecetaUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('receta_detail', kwargs={'pk': self.object.pk})
 
 
-class ProtectedDeleteView(LoginRequiredMixin, DeleteView):
+class ProtectedDeleteView(LoginYPermisoMixin, DeleteView):
     protected_error_message = (
         'No se puede eliminar este registro porque otros datos dependen de él.'
     )
@@ -320,46 +354,58 @@ class ProtectedDeleteView(LoginRequiredMixin, DeleteView):
 
 
 class CategoriaDeleteView(ProtectedDeleteView):
+    permission_required = 'api_recetas.delete_categoria'
     model = Categoria
     template_name = 'api_recetas/eliminar_registro.html'
     success_url = reverse_lazy('categoria_list')
 
 
 class IngredienteDeleteView(ProtectedDeleteView):
+    permission_required = 'api_recetas.delete_ingrediente'
     model = Ingrediente
     template_name = 'api_recetas/eliminar_registro.html'
     success_url = reverse_lazy('ingrediente_list')
 
 
 class RecetaDeleteView(ProtectedDeleteView):
+    permission_required = 'api_recetas.delete_receta'
     model = Receta
     template_name = 'api_recetas/eliminar_registro.html'
     success_url = reverse_lazy('lista_recetas')
 
 
+
 class RecetaIngredienteDeleteView(ProtectedDeleteView):
+    permission_required = 'api_recetas.delete_recetaingrediente'
     model = RecetaIngrediente
     template_name = 'api_recetas/eliminar_registro.html'
     success_url = reverse_lazy('receta_ingrediente_list')
 
 
 class HistorialRecetaDeleteView(ProtectedDeleteView):
+    permission_required = 'api_recetas.delete_historialreceta'
     model = HistorialReceta
     template_name = 'api_recetas/eliminar_registro.html'
     success_url = reverse_lazy('historial_receta_list')
+
 
 # 3. ViewSets para la API REST (Django Rest Framework)
 class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
+
 
 class IngredienteViewSet(viewsets.ModelViewSet):
     queryset = Ingrediente.objects.all()
     serializer_class = IngredienteSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
+
 
 class RecetaViewSet(viewsets.ModelViewSet):
     queryset = Receta.objects.all()
     serializer_class = RecetaSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
 
 
 def recetas_endpoint(request):
@@ -376,10 +422,12 @@ def recetas_endpoint(request):
 class RecetaIngredienteViewSet(viewsets.ModelViewSet):
     queryset = RecetaIngrediente.objects.all()
     serializer_class = RecetaIngredienteSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
 
 class HistorialRecetaViewSet(viewsets.ModelViewSet):
     queryset = HistorialReceta.objects.all()
     serializer_class = HistorialRecetaSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
 
 # 4. Manejador de error 404 personalizado
 def page_not_found(request, exception=None):

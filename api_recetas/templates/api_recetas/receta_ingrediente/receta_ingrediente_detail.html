@@ -7,8 +7,12 @@
         <div class="card-header bg-primary text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h3 mb-0">Ingrediente de receta</h1>
             <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-light btn-sm">Editar</a>
-                <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                {% if perms.api_recetas.change_recetaingrediente %}
+                    <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-light btn-sm">Editar</a>
+                {% endif %}
+                {% if perms.api_recetas.delete_recetaingrediente %}
+                    <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-outline-light btn-sm">Eliminar</a>
+                {% endif %}
                 <a href="{% url 'receta_ingrediente_list' %}" class="btn btn-outline-light btn-sm">Volver a la lista</a>
             </div>
         </div>

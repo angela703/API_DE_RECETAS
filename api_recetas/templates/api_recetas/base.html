@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}API{% endblock %}</title>
+    {% block titulo %}<title>{% block title %}API{% endblock %}</title>{% endblock %}
 
     <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet">
     {% block extra_styles %}{% endblock %}
@@ -14,19 +14,37 @@
         <div class="container-fluid flex-wrap gap-2">
             <a class="navbar-brand" href="{% url 'home' %}">API de Recetas</a>
             <div class="navbar-nav flex-row flex-wrap gap-2">
-                <a class="nav-link" href="{% url 'lista_recetas' %}">Recetas</a>
-                <a class="nav-link" href="{% url 'categoria_list' %}">Categorías</a>
-                <a class="nav-link" href="{% url 'ingrediente_list' %}">Ingredientes</a>
-                <a class="nav-link" href="{% url 'receta_ingrediente_list' %}">Ingredientes de recetas</a>
-                <a class="nav-link" href="{% url 'historial_receta_list' %}">Historial</a>
+                {% if perms.api_recetas.view_receta %}
+                    <a class="nav-link" href="{% url 'lista_recetas' %}">Recetas</a>
+                {% endif %}
+                {% if perms.api_recetas.view_categoria %}
+                    <a class="nav-link" href="{% url 'categoria_list' %}">Categorías</a>
+                {% endif %}
+                {% if perms.api_recetas.view_ingrediente %}
+                    <a class="nav-link" href="{% url 'ingrediente_list' %}">Ingredientes</a>
+                {% endif %}
+                {% if perms.api_recetas.view_recetaingrediente %}
+                    <a class="nav-link" href="{% url 'receta_ingrediente_list' %}">Ingredientes de recetas</a>
+                {% endif %}
+                {% if perms.api_recetas.view_historialreceta %}
+                    <a class="nav-link" href="{% url 'historial_receta_list' %}">Historial</a>
+                {% endif %}
+                <a class="nav-link" href="{% url 'swagger' %}" target="_blank" rel="noopener">Swagger</a>
+                <a class="nav-link" href="{% url 'redoc' %}" target="_blank" rel="noopener">ReDoc</a>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
-                <form action="{% url 'search' %}" method="get" class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar recetas" aria-label="Buscar recetas">
-                    <button class="btn btn-outline-success" type="submit">Buscar</button>
-                </form>
+                {% if perms.api_recetas.view_receta %}
+                    <form action="{% url 'search' %}" method="get" class="d-flex" role="search">
+                        <input class="form-control me-2" type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar recetas" aria-label="Buscar recetas">
+                        <button class="btn btn-outline-success" type="submit">Buscar</button>
+                    </form>
+                {% endif %}
                 {% if user.is_authenticated %}
-                    <span class="text-body-secondary small">{{ user.username }}</span>
+                    <span class="text-body-secondary small">
+                        {{ user.username }}
+                        {% if user.is_staff %}<span class="badge bg-success">staff</span>{% endif %}
+                    </span>
+                    <a class="btn btn-outline-dark btn-sm" href="/admin/" title="Administrar grupos y permisos">Admin</a>
                     <form action="{% url 'logout' %}" method="post" class="m-0">
                         {% csrf_token %}
                         <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
@@ -47,9 +65,13 @@
                 </div>
             {% endfor %}
         {% endif %}
-        {% block content %}{% endblock %}
+        {% block contenido %}
+            {% block content %}{% endblock %}
+        {% endblock %}
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    {% block scripts %}{% endblock %}
+    <script src="{% static 'js/bootstrap.bundle.js' %}"></script>
+    {% block scritp %}
+        {% block scripts %}{% endblock %}
+    {% endblock %}
 </body>
 </html>

@@ -21,7 +21,11 @@
 
 {% block content %}
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="{% url 'ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente</a>
+        {% if perms.api_recetas.add_ingrediente %}
+            <a href="{% url 'ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente</a>
+        {% else %}
+            <span></span>
+        {% endif %}
         <span class="badge bg-primary fs-6">{{ ingredientes|length }} ingredientes</span>
     </div>
     <section class="w-100 card border-primary shadow-sm minty-list-card">
@@ -49,15 +53,19 @@
                                         </a>
                                     </td>
                                     <td>
-                                        <a href="{% url 'ingrediente_edit' ingrediente.pk %}" class="btn btn-sm btn-outline-primary">
-                                            Editar
-                                        </a>
+                                        {% if perms.api_recetas.change_ingrediente %}
+                                            <a href="{% url 'ingrediente_edit' ingrediente.pk %}" class="btn btn-sm btn-outline-primary">
+                                                Editar
+                                            </a>
+                                        {% endif %}
                                         <a href="{% url 'ingrediente_detail' ingrediente.pk %}" class="btn btn-sm btn-outline-secondary">
                                             Ver detalle
                                         </a>
-                                        <a href="{% url 'ingrediente_delete' ingrediente.pk %}" class="btn btn-sm btn-outline-danger">
-                                            Eliminar
-                                        </a>
+                                        {% if perms.api_recetas.delete_ingrediente %}
+                                            <a href="{% url 'ingrediente_delete' ingrediente.pk %}" class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </a>
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}

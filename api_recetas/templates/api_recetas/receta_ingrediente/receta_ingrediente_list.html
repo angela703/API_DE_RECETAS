@@ -9,7 +9,11 @@
 
 {% block content %}
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="{% url 'receta_ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente a receta</a>
+        {% if perms.api_recetas.add_recetaingrediente %}
+            <a href="{% url 'receta_ingrediente_create' %}" class="btn btn-primary">Agregar ingrediente a receta</a>
+        {% else %}
+            <span></span>
+        {% endif %}
         <span class="badge bg-primary fs-6">{{ relaciones|length }} relaciones</span>
     </div>
     <section class="w-100 card border-primary shadow-sm">
@@ -38,8 +42,12 @@
                                     <td>{{ relacion.cantidad }} {{ relacion.unidad }}</td>
                                     <td class="d-flex flex-wrap gap-1">
                                         <a href="{% url 'receta_ingrediente_detail' relacion.pk %}" class="btn btn-sm btn-outline-secondary">Detalle</a>
-                                        <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                        {% if perms.api_recetas.change_recetaingrediente %}
+                                            <a href="{% url 'receta_ingrediente_edit' relacion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                        {% endif %}
+                                        {% if perms.api_recetas.delete_recetaingrediente %}
+                                            <a href="{% url 'receta_ingrediente_delete' relacion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}

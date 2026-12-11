@@ -1,61 +1,88 @@
 {% extends 'api_recetas/base.html' %}
+{% load static %}
 
 {% block title %}API de Recetas{% endblock %}
 
+{% block extra_styles %}
+<style>
+    .hero-section {
+        min-height: calc(100vh - 130px);
+    }
+
+    .hero-image-frame {
+        width: min(100%, 400px);
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        overflow: hidden;
+        background-color: #fdf0e6;
+        box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.12);
+    }
+
+    .hero-image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .feature-symbol {
+        font-size: 1.6rem;
+        line-height: 1;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row align-items-center min-vh-75 py-5">
+<section class="row align-items-center justify-content-between hero-section py-4 py-lg-5 g-5">
     <!-- Columna de Texto -->
-    <div class="col-lg-6 mb-4 mb-lg-0">
-        <span class="badge bg-danger text-uppercase px-3 py-2 mb-3 tracking-wider">
+    <div class="col-lg-6">
+        <span class="badge bg-danger text-uppercase px-3 py-2 mb-3">
             API de Recetas
         </span>
-        
+
         <h1 class="display-4 fw-bold text-dark mb-3">
-            Ideas deliciosas, <br>
+            Ideas deliciosas,<br>
             listas para <span class="text-danger">descubrir.</span>
         </h1>
-        
+
         <p class="lead text-muted mb-4">
             Explora una colección de recetas, consulta los endpoints de la API y gestiona los recursos desde el panel administrativo.
         </p>
-        
+
         <div class="d-flex flex-wrap gap-3 mb-5">
-            <a href="{% url 'receta-list' %}" class="btn btn-danger btn-lg px-4 py-3 fw-bold shadow-sm">
+            <a href="{% url 'receta-list' %}" class="btn btn-danger btn-lg px-4 py-2 fw-semibold">
                 Ver Recetas &rarr;
             </a>
-            <a href="/admin/" class="btn btn-success btn-lg px-4 py-3 fw-bold shadow-sm">
+            <a href="/admin/" class="btn btn-success btn-lg px-4 py-2 fw-semibold">
                 Ir al administrador
             </a>
         </div>
-        
-        <!-- Características / Iconos -->
-        <div class="row text-center text-lg-start border-top pt-4 g-3">
+
+        <!-- Características -->
+        <div class="row text-center border-top pt-4 g-3">
             <div class="col-4">
-                <div class="fs-3 text-danger mb-1">♧</div>
+                <div class="feature-symbol text-danger mb-2">&#9752;</div>
                 <h6 class="fw-bold mb-0 text-dark">Recetas</h6>
                 <small class="text-muted">variadas</small>
             </div>
             <div class="col-4 border-start border-end">
-                <div class="fs-3 text-danger mb-1">☆</div>
+                <div class="feature-symbol text-danger mb-2">&#9734;</div>
                 <h6 class="fw-bold mb-0 text-dark">Inspiración</h6>
                 <small class="text-muted">diaria</small>
             </div>
             <div class="col-4">
-                <div class="fs-3 text-danger mb-1">◡</div>
+                <div class="feature-symbol text-danger mb-2">&#9697;</div>
                 <h6 class="fw-bold mb-0 text-dark">Listas para</h6>
                 <small class="text-muted">cocinar</small>
             </div>
         </div>
     </div>
 
-    <!-- Columna de Imagen / Ilustración -->
-    <div class="col-lg-6 text-center">
-        <div class="position-relative d-inline-block">
-            <img src="https://i.pinimg.com/1200x/d0/62/2e/d0622eff1a660351445ca8a10391d3f0.jpg" 
-                 alt="Pasta preparada" 
-                 class="img-fluid rounded-circle shadow-lg"
-                 style="width: 450px; height: 450px; object-fit: cover;">
+    <!-- Columna de Imagen -->
+    <div class="col-lg-6 d-flex justify-content-center">
+        <div class="hero-image-frame">
+            <img src="{% static 'images/hero-recetas.jpg' %}" alt="Ilustración de una receta">
         </div>
     </div>
-</div>
-{% endblock %}s
+</section>
+{% endblock %}
